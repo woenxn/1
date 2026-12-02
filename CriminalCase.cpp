@@ -6,22 +6,22 @@ std::set<int> CriminalCase::existingIds;
 std::map<int, int> CriminalCase::idRefCount;
 
 CriminalCase::CriminalCase()
-    : id(0), year(0), investigator(nullptr), convict(nullptr), article(), description("")
+    : id(0), year(0), investigator(), convict(), article(), description("")
 {
 }
 
 CriminalCase::CriminalCase(const int id,
-                           const int year,
-                           Investigator* investigator,
-                           Convict* convict,
-                           const CrimeArticle& article,
-                           const std::string& description)
+    const int year,
+    const Investigator& investigator,
+    const Convict& convict,
+    const CrimeArticle& article,
+    const std::string& description)
     : id(id),
-      year(year),
-      investigator(investigator),
-      convict(convict),
-      article(article),
-      description(description)
+    year(year),
+    investigator(investigator),
+    convict(convict),
+    article(article),
+    description(description)
 {
     if (this->id <= 0)
     {
@@ -53,11 +53,11 @@ CriminalCase::~CriminalCase()
 
 CriminalCase::CriminalCase(const CriminalCase& other)
     : id(other.id),
-      year(other.year),
-      investigator(other.investigator),
-      convict(other.convict),
-      article(other.article),
-      description(other.description)
+    year(other.year),
+    investigator(other.investigator),
+    convict(other.convict),
+    article(other.article),
+    description(other.description)
 {
     if (id > 0)
     {
@@ -96,16 +96,14 @@ CriminalCase& CriminalCase::operator=(const CriminalCase& other)
 
 CriminalCase::CriminalCase(CriminalCase&& other) noexcept
     : id(other.id),
-      year(other.year),
-      investigator(other.investigator),
-      convict(other.convict),
-      article(std::move(other.article)),
-      description(std::move(other.description))
+    year(other.year),
+    investigator(std::move(other.investigator)),
+    convict(std::move(other.convict)),
+    article(std::move(other.article)),
+    description(std::move(other.description))
 {
     other.id = 0;
     other.year = 0;
-    other.investigator = nullptr;
-    other.convict = nullptr;
 }
 
 CriminalCase& CriminalCase::operator=(CriminalCase&& other) noexcept
@@ -124,15 +122,13 @@ CriminalCase& CriminalCase::operator=(CriminalCase&& other) noexcept
 
         id = other.id;
         year = other.year;
-        investigator = other.investigator;
-        convict = other.convict;
+        investigator = std::move(other.investigator);
+        convict = std::move(other.convict);
         article = std::move(other.article);
         description = std::move(other.description);
 
         other.id = 0;
         other.year = 0;
-        other.investigator = nullptr;
-        other.convict = nullptr;
     }
     return *this;
 }
@@ -176,22 +172,22 @@ void CriminalCase::SetYear(const int newYear)
     year = newYear;
 }
 
-Investigator* CriminalCase::GetInvestigator() const
+const Investigator& CriminalCase::GetInvestigator() const
 {
     return investigator;
 }
 
-void CriminalCase::SetInvestigator(Investigator* inv)
+void CriminalCase::SetInvestigator(const Investigator& inv)
 {
     investigator = inv;
 }
 
-Convict* CriminalCase::GetConvict() const
+const Convict& CriminalCase::GetConvict() const
 {
     return convict;
 }
 
-void CriminalCase::SetConvict(Convict* conv)
+void CriminalCase::SetConvict(const Convict& conv)
 {
     convict = conv;
 }
@@ -230,22 +226,8 @@ void CriminalCase::ResetRegistry()
 std::string CriminalCase::ToString() const
 {
     std::string res = "Уголовное дело № " + std::to_string(id) + " (Год: " + std::to_string(year) + "):\n";
-    if (convict)
-    {
-        res += "  Осужденный: " + convict->GetFullName() + " (Паспорт: " + convict->GetPassportNumber() + ", Наказание: " + convict->GetSentence() + ")\n";
-    }
-    else
-    {
-        res += "  Осужденный: не указан\n";
-    }
-    if (investigator)
-    {
-        res += "  Следователь: " + investigator->GetFullName() + " (" + investigator->GetRank() + ", " + investigator->GetDepartment() + ")\n";
-    }
-    else
-    {
-        res += "  Следователь: не указан\n";
-    }
+    res += "  Осужденный: " + convict.GetFullName() + " (Паспорт: " + convict.GetPassportNumber() + ", Наказание: " + convict.GetSentence() + ")\n";
+    res += "  Следователь: " + investigator.GetFullName() + " (" + investigator.GetRank() + ", " + investigator.GetDepartment() + ")\n";
     res += "  " + article.ToString() + "\n";
     res += "  Содержание: " + description;
     return res;
@@ -254,14 +236,8 @@ std::string CriminalCase::ToString() const
 std::string CriminalCase::GetSummary() const
 {
     std::string res = "Дело № " + std::to_string(id) + " (" + std::to_string(year) + " г.)";
-    if (convict)
-    {
-        res += " | Осужденный: " + convict->GetFullName();
-    }
-    if (investigator)
-    {
-        res += " | Следователь: " + investigator->GetFullName();
-    }
+    res += " | Осужденный: " + convict.GetFullName();
+    res += " | Следователь: " + investigator.GetFullName();
     res += " | " + article.ToString();
     return res;
 }
@@ -269,11 +245,11 @@ std::string CriminalCase::GetSummary() const
 bool CriminalCase::operator==(const CriminalCase& other) const
 {
     return id == other.id &&
-           year == other.year &&
-           investigator == other.investigator &&
-           convict == other.convict &&
-           article == other.article &&
-           description == other.description;
+        year == other.year &&
+        investigator == other.investigator &&
+        convict == other.convict &&
+        article == other.article &&
+        description == other.description;
 }
 
 bool CriminalCase::operator!=(const CriminalCase& other) const
