@@ -15,8 +15,8 @@ class CriminalCase
 private:
     int id;
     int year;
-    Investigator* investigator;
-    Convict* convict;
+    Investigator investigator;
+    Convict convict;
     CrimeArticle article;
     std::string description;
 
@@ -24,30 +24,15 @@ private:
     static std::map<int, int> idRefCount;
 
 public:
-    /**
-     * @brief Конструктор по умолчанию
-     */
     CriminalCase();
 
-    /**
-     * @brief Конструктор с параметрами
-     * @param id Уникальный номер дела (> 0)
-     * @param year Год открытия/архивации дела
-     * @param investigator Указатель на следователя
-     * @param convict Указатель на осужденного
-     * @param article Статья и характер преступления
-     * @param description Краткое содержание дела
-     */
     CriminalCase(const int id,
-                 const int year,
-                 Investigator* investigator,
-                 Convict* convict,
-                 const CrimeArticle& article,
-                 const std::string& description);
+        const int year,
+        const Investigator& investigator,
+        const Convict& convict,
+        const CrimeArticle& article,
+        const std::string& description);
 
-    /**
-     * @brief Деструктор (освобождает ID из реестра при удалении последней копии)
-     */
     ~CriminalCase();
 
     CriminalCase(const CriminalCase& other);
@@ -61,11 +46,11 @@ public:
     int GetYear() const;
     void SetYear(const int newYear);
 
-    Investigator* GetInvestigator() const;
-    void SetInvestigator(Investigator* inv);
+    const Investigator& GetInvestigator() const;
+    void SetInvestigator(const Investigator& inv);
 
-    Convict* GetConvict() const;
-    void SetConvict(Convict* conv);
+    const Convict& GetConvict() const;
+    void SetConvict(const Convict& conv);
 
     const CrimeArticle& GetArticle() const;
     void SetArticle(const CrimeArticle& newArticle);
