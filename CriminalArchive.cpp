@@ -1,5 +1,6 @@
 #include "CriminalArchive.h"
 #include <utility>
+#include <stdexcept>
 
 CriminalArchive::CriminalArchive()
     : name(""), address(""), nextCaseId(1)
@@ -13,11 +14,11 @@ CriminalArchive::CriminalArchive(const std::string& name, const std::string& add
 
 CriminalArchive::CriminalArchive(const CriminalArchive& other)
     : name(other.name),
-      address(other.address),
-      investigators(other.investigators),
-      convicts(other.convicts),
-      cases(other.cases),
-      nextCaseId(other.nextCaseId)
+    address(other.address),
+    investigators(other.investigators),
+    convicts(other.convicts),
+    cases(other.cases),
+    nextCaseId(other.nextCaseId)
 {
 }
 
@@ -37,11 +38,11 @@ CriminalArchive& CriminalArchive::operator=(const CriminalArchive& other)
 
 CriminalArchive::CriminalArchive(CriminalArchive&& other) noexcept
     : name(std::move(other.name)),
-      address(std::move(other.address)),
-      investigators(std::move(other.investigators)),
-      convicts(std::move(other.convicts)),
-      cases(std::move(other.cases)),
-      nextCaseId(other.nextCaseId)
+    address(std::move(other.address)),
+    investigators(std::move(other.investigators)),
+    convicts(std::move(other.convicts)),
+    cases(std::move(other.cases)),
+    nextCaseId(other.nextCaseId)
 {
     other.nextCaseId = 1;
 }
@@ -81,96 +82,89 @@ void CriminalArchive::SetAddress(const std::string& newAddress)
     address = newAddress;
 }
 
-void CriminalArchive::AddInvestigator(Investigator* investigator)
+void CriminalArchive::AddInvestigator(const Investigator& investigator)
 {
-    if (investigator)
-    {
-        investigators.push_back(investigator);
-    }
+    investigators.push_back(investigator);
 }
 
-void CriminalArchive::AddConvict(Convict* convict)
+void CriminalArchive::AddConvict(const Convict& convict)
 {
-    if (convict)
-    {
-        convicts.push_back(convict);
-    }
+    convicts.push_back(convict);
 }
 
-CriminalCase* CriminalArchive::RegisterCase(const int year,
-                                            Investigator* investigator,
-                                            Convict* convict,
-                                            const CrimeArticle& article,
-                                            const std::string& description)
+const CriminalCase& CriminalArchive::RegisterCase(const int year,
+    const Investigator& investigator,
+    const Convict& convict,
+    const CrimeArticle& article,
+    const std::string& description)
 {
     while (CriminalCase::IsIdExists(nextCaseId))
     {
         nextCaseId++;
     }
     const int caseId = nextCaseId++;
-    CriminalCase* criminalCase = new CriminalCase(caseId, year, investigator, convict, article, description);
-    cases.push_back(criminalCase);
-    return criminalCase;
+    cases.emplace_back(caseId, year, investigator, convict, article, description);
+    return cases.back();
 }
 
-Investigator* CriminalArchive::FindInvestigatorById(const std::string& investigatorId) const
+const Investigator& CriminalArchive::FindInvestigatorById(const std::string& investigatorId) const
 {
     for (const auto& inv : investigators)
     {
-        if (inv && inv->GetId() == investigatorId)
+        if (inv.GetId() == investigatorId)
         {
             return inv;
         }
     }
-    return nullptr;
+    throw std::out_of_range("Следователь с ID " + investigatorId + " не найден");
 }
 
-Investigator* CriminalArchive::FindInvestigatorBySurname(const std::string& surname) const
+const Investigator& CriminalArchive::FindInvestigatorBySurname(const std::string& surname) const
 {
     for (const auto& inv : investigators)
     {
-        if (inv && inv->GetSurname() == surname)
+        if (inv.GetSurname() == surname)
         {
             return inv;
         }
     }
-    return nullptr;
+    throw std::out_of_range("Следователь с фамилией " + surname + " не найден");
 }
 
-Convict* CriminalArchive::FindConvictByPassport(const std::string& passportNumber) const
+const Convict& CriminalArchive::FindConvictByPassport(const std::string& passportNumber) const
 {
     for (const auto& conv : convicts)
     {
-        if (conv && conv->GetPassportNumber() == passportNumber)
+        if (conv.GetPassportNumber() == passportNumber)
         {
             return conv;
         }
     }
-    return nullptr;
+    throw std::out_of_range("Осужденный с паспортом " + passportNumber + " не найден");
 }
 
-CriminalCase* CriminalArchive::FindCaseById(const int caseId) const
+const CriminalCase& CriminalArchive::FindCaseById(const int caseId) const
 {
     for (const auto& c : cases)
     {
-        if (c && c->GetId() == caseId)
+        if (c.GetId() == caseId)
         {
             return c;
         }
     }
-    return nullptr;
+    throw std::out_of_range("Дело с номером " + std::to_string(caseId) + " не найдено");
 }
 
-std::vector<CriminalCase*> CriminalArchive::FindCasesByConvictFullName(const std::string& fullName) const
+std::vector<CriminalCase> CriminalArchive::FindCasesByConvictFullName(const std::string& fullName) const
 {
-    std::vector<CriminalCase*> result;
+    std::vector<CriminalCase> result;
     if (fullName.empty())
     {
         return result;
     }
     for (const auto& c : cases)
     {
-        if (c && c->GetConvict() && c->GetConvict()->GetFullName().find(fullName) != std::string::npos)
+        if (c.GetConvict().GetFullName().find(fullName) != std::string::npos)
         {
             result.push_back(c);
         }
@@ -178,18 +172,17 @@ std::vector<CriminalCase*> CriminalArchive::FindCasesByConvictFullName(const std
     return result;
 }
 
-std::vector<CriminalCase*> CriminalArchive::FindCasesByInvestigator(const std::string& investigatorQuery) const
+std::vector<CriminalCase> CriminalArchive::FindCasesByInvestigator(const std::string& investigatorQuery) const
 {
-    std::vector<CriminalCase*> result;
+    std::vector<CriminalCase> result;
     if (investigatorQuery.empty())
     {
         return result;
     }
     for (const auto& c : cases)
     {
-        if (c && c->GetInvestigator() &&
-            (c->GetInvestigator()->GetFullName().find(investigatorQuery) != std::string::npos ||
-             c->GetInvestigator()->GetId() == investigatorQuery))
+        if (c.GetInvestigator().GetFullName().find(investigatorQuery) != std::string::npos ||
+            c.GetInvestigator().GetId() == investigatorQuery)
         {
             result.push_back(c);
         }
@@ -197,16 +190,16 @@ std::vector<CriminalCase*> CriminalArchive::FindCasesByInvestigator(const std::s
     return result;
 }
 
-std::vector<CriminalCase*> CriminalArchive::FindCasesByContent(const std::string& keyword) const
+std::vector<CriminalCase> CriminalArchive::FindCasesByContent(const std::string& keyword) const
 {
-    std::vector<CriminalCase*> result;
+    std::vector<CriminalCase> result;
     if (keyword.empty())
     {
         return result;
     }
     for (const auto& c : cases)
     {
-        if (c && c->GetDescription().find(keyword) != std::string::npos)
+        if (c.GetDescription().find(keyword) != std::string::npos)
         {
             result.push_back(c);
         }
@@ -214,24 +207,21 @@ std::vector<CriminalCase*> CriminalArchive::FindCasesByContent(const std::string
     return result;
 }
 
-std::vector<CriminalCase*> CriminalArchive::FindCasesByArticle(const std::string& articleOrCategory) const
+std::vector<CriminalCase> CriminalArchive::FindCasesByArticle(const std::string& articleOrCategory) const
 {
-    std::vector<CriminalCase*> result;
+    std::vector<CriminalCase> result;
     if (articleOrCategory.empty())
     {
         return result;
     }
     for (const auto& c : cases)
     {
-        if (c)
+        const auto& art = c.GetArticle();
+        if (art.GetArticleNumber().find(articleOrCategory) != std::string::npos ||
+            art.GetTitle().find(articleOrCategory) != std::string::npos ||
+            art.GetCrimeCategory().find(articleOrCategory) != std::string::npos)
         {
-            const auto& art = c->GetArticle();
-            if (art.GetArticleNumber().find(articleOrCategory) != std::string::npos ||
-                art.GetTitle().find(articleOrCategory) != std::string::npos ||
-                art.GetCrimeCategory().find(articleOrCategory) != std::string::npos)
-            {
-                result.push_back(c);
-            }
+            result.push_back(c);
         }
     }
     return result;
@@ -250,7 +240,7 @@ std::string CriminalArchive::GetCasesByConvictInfo(const std::string& fullName) 
     summary += "--------------------------------------------------\n";
     for (const auto& c : found)
     {
-        summary += c->ToString() + "\n\n";
+        summary += c.ToString() + "\n\n";
     }
     return summary;
 }
@@ -268,7 +258,7 @@ std::string CriminalArchive::GetCasesByInvestigatorInfo(const std::string& inves
     summary += "--------------------------------------------------\n";
     for (const auto& c : found)
     {
-        summary += c->ToString() + "\n\n";
+        summary += c.ToString() + "\n\n";
     }
     return summary;
 }
@@ -286,7 +276,7 @@ std::string CriminalArchive::GetCasesByContentInfo(const std::string& keyword) c
     summary += "--------------------------------------------------\n";
     for (const auto& c : found)
     {
-        summary += c->ToString() + "\n\n";
+        summary += c.ToString() + "\n\n";
     }
     return summary;
 }
@@ -304,22 +294,22 @@ std::string CriminalArchive::GetCasesByArticleInfo(const std::string& articleOrC
     summary += "--------------------------------------------------\n";
     for (const auto& c : found)
     {
-        summary += c->ToString() + "\n\n";
+        summary += c.ToString() + "\n\n";
     }
     return summary;
 }
 
-const std::vector<Investigator*>& CriminalArchive::GetInvestigators() const
+const std::vector<Investigator>& CriminalArchive::GetInvestigators() const
 {
     return investigators;
 }
 
-const std::vector<Convict*>& CriminalArchive::GetConvicts() const
+const std::vector<Convict>& CriminalArchive::GetConvicts() const
 {
     return convicts;
 }
 
-const std::vector<CriminalCase*>& CriminalArchive::GetCases() const
+const std::vector<CriminalCase>& CriminalArchive::GetCases() const
 {
     return cases;
 }
