@@ -10,7 +10,7 @@ Person::Person()
 }
 
 Person::Person(const std::string& surname, const std::string& name,
-               const std::string& patronymic, const std::string& id)
+    const std::string& patronymic, const std::string& id)
     : surname(surname), name(name), patronymic(patronymic), id(id)
 {
     if (this->id.empty() || this->id.find_first_not_of(" \t\n\r") == std::string::npos)
@@ -21,9 +21,9 @@ Person::Person(const std::string& surname, const std::string& name,
 
 Person::Person(const Person& other)
     : surname(other.surname),
-      name(other.name),
-      patronymic(other.patronymic),
-      id(other.id)
+    name(other.name),
+    patronymic(other.patronymic),
+    id(other.id)
 {
 }
 
@@ -41,9 +41,9 @@ Person& Person::operator=(const Person& other)
 
 Person::Person(Person&& other) noexcept
     : surname(std::move(other.surname)),
-      name(std::move(other.name)),
-      patronymic(std::move(other.patronymic)),
-      id(std::move(other.id))
+    name(std::move(other.name)),
+    patronymic(std::move(other.patronymic)),
+    id(std::move(other.id))
 {
 }
 
@@ -129,27 +129,12 @@ void Person::ResetNextId(const size_t start)
     nextId = start;
 }
 
-std::string Person::ToString() const
-{
-    std::string res = GetFullName();
-    if (!id.empty())
-    {
-        res += " (ID: " + id + ")";
-    }
-    return res;
-}
-
-std::string Person::GetSummary() const
-{
-    return GetFullName();
-}
-
 bool Person::operator==(const Person& other) const
 {
     return surname == other.surname &&
-           name == other.name &&
-           patronymic == other.patronymic &&
-           id == other.id;
+        name == other.name &&
+        patronymic == other.patronymic &&
+        id == other.id;
 }
 
 bool Person::operator!=(const Person& other) const
