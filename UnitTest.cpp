@@ -2,8 +2,8 @@
 
 #include <vector>
 #include <string>
-#include <memory>
 #include <stdexcept>
+#include <utility>
 #include <type_traits>
 
 #include "Person.h"
@@ -62,20 +62,39 @@ namespace Tests
     TEST_CLASS(PersonTests)
     {
     public:
-        TEST_METHOD(AbstractBaseClass_Test)
+        /**
+         * @brief Проверка, что Person является абстрактным классом, а базовые методы работают через наследников
+         */
+        TEST_METHOD(AbstractBaseAndGetters_Test)
         {
             Assert::IsTrue(std::is_abstract<Person>::value);
+
+            Convict c1;
+            Assert::IsTrue(c1.GetSurname().empty());
+            Assert::IsFalse(c1.GetId().empty());
+
+            Investigator inv("Иванов", "Иван", "Иванович", "ID-1", "Майор", "УГРО", 5);
+            Person& personRef = inv;
+
+            Assert::AreEqual(0, personRef.GetSurname().compare("Иванов"));
+            Assert::AreEqual(0, personRef.GetName().compare("Иван"));
+            Assert::AreEqual(0, personRef.GetPatronymic().compare("Иванович"));
+            Assert::AreEqual(0, personRef.GetId().compare("ID-1"));
+            Assert::AreEqual(0, personRef.GetFullName().compare("Иванов Иван Иванович"));
+
+            personRef.SetSurname("Петров");
+            personRef.SetName("Петр");
+            personRef.SetId("NEW-ID");
+            Assert::AreEqual(0, personRef.GetSurname().compare("Петров"));
+            Assert::AreEqual(0, personRef.GetName().compare("Петр"));
+            Assert::AreEqual(0, personRef.GetId().compare("NEW-ID"));
         }
 
-        TEST_METHOD(BaseFieldsAndIdValidation_Test)
+        /**
+         * @brief Проверка валидации ID (идентификатор не может быть пустым)
+         */
+        TEST_METHOD(IdValidation_Test)
         {
-            Investigator inv("Иванов", "Иван", "Иванович", "ID-1", "Майор", "УГРО", 5);
-            Assert::AreEqual(0, inv.GetSurname().compare("Иванов"));
-            Assert::AreEqual(0, inv.GetName().compare("Иван"));
-            Assert::AreEqual(0, inv.GetPatronymic().compare("Иванович"));
-            Assert::AreEqual(0, inv.GetId().compare("ID-1"));
-            Assert::AreEqual(0, inv.GetFullName().compare("Иванов Иван Иванович"));
-
             Assert::ExpectException<std::invalid_argument>([]() {
                 Investigator bad("Иванов", "Иван", "Иванович", "", "Майор", "УГРО", 5);
                 });
@@ -84,8 +103,10 @@ namespace Tests
                 Convict bad("Петров", "Петр", "Петрович", "   ", "01.01.1990", "1234", "2 года");
                 });
 
+            Convict c;
+            Person& personRef = c;
             Assert::ExpectException<std::invalid_argument>([&]() {
-                inv.SetId("");
+                personRef.SetId("");
                 });
         }
     };
@@ -93,6 +114,9 @@ namespace Tests
     TEST_CLASS(CrimeArticleTests)
     {
     public:
+        /**
+         * @brief Проверка конструкторов, геттеров и строкового представления CrimeArticle
+         */
         TEST_METHOD(ConstructorsAndGetters_Test)
         {
             CrimeArticle a1;
@@ -105,6 +129,9 @@ namespace Tests
             Assert::AreNotEqual(std::string::npos, a2.ToString().find("ст. 158 УК РФ"));
         }
 
+        /**
+         * @brief Проверка правила пяти для CrimeArticle
+         */
         TEST_METHOD(RuleOfFive_Test)
         {
             CrimeArticle a1("ст. 159 УК РФ", "Мошенничество", "Экономическое");
@@ -128,15 +155,24 @@ namespace Tests
     TEST_CLASS(InvestigatorTests)
     {
     public:
+        /**
+         * @brief Проверка создания следователя, наследования и полиморфизма через ссылку базового класса
+         */
         TEST_METHOD(InvestigatorAndPolymorphism_Test)
         {
-            std::unique_ptr<Person> person = std::make_unique<Investigator>(
-                "Соколов", "Алексей", "Петрович", "INV-1", "Майор", "УГРО", 10);
+            Investigator inv("Соколов", "Алексей", "Петрович", "INV-1", "Майор", "УГРО", 10);
+            Assert::AreEqual(0, inv.GetRank().compare("Майор"));
+            Assert::AreEqual(0, inv.GetDepartment().compare("УГРО"));
+            Assert::AreEqual(10, inv.GetServiceYears());
 
-            Assert::AreNotEqual(std::string::npos, person->ToString().find("Майор"));
-            Assert::AreNotEqual(std::string::npos, person->GetSummary().find("Соколов"));
+            Person& person = inv;
+            Assert::AreNotEqual(std::string::npos, person.ToString().find("Майор"));
+            Assert::AreNotEqual(std::string::npos, person.GetSummary().find("Соколов"));
         }
 
+        /**
+         * @brief Проверка правила пяти для Investigator
+         */
         TEST_METHOD(RuleOfFive_Test)
         {
             Investigator i1("Соколов", "А.", "П.", "INV-2", "Капитан", "Отдел 1", 7);
@@ -160,15 +196,24 @@ namespace Tests
     TEST_CLASS(ConvictTests)
     {
     public:
+        /**
+         * @brief Проверка создания осужденного, наследования и полиморфизма через ссылку базового класса
+         */
         TEST_METHOD(ConvictAndPolymorphism_Test)
         {
-            std::unique_ptr<Person> person = std::make_unique<Convict>(
-                "Волков", "Дмитрий", "Сергеевич", "CNV-1", "14.03.1988", "4510 123456", "3 года");
+            Convict conv("Волков", "Дмитрий", "Сергеевич", "CNV-1", "14.03.1988", "4510 123456", "3 года");
+            Assert::AreEqual(0, conv.GetBirthDate().compare("14.03.1988"));
+            Assert::AreEqual(0, conv.GetPassportNumber().compare("4510 123456"));
+            Assert::AreEqual(0, conv.GetSentence().compare("3 года"));
 
-            Assert::AreNotEqual(std::string::npos, person->ToString().find("4510 123456"));
-            Assert::AreNotEqual(std::string::npos, person->GetSummary().find("Волков"));
+            Person& person = conv;
+            Assert::AreNotEqual(std::string::npos, person.ToString().find("4510 123456"));
+            Assert::AreNotEqual(std::string::npos, person.GetSummary().find("Волков"));
         }
 
+        /**
+         * @brief Проверка правила пяти для Convict
+         */
         TEST_METHOD(RuleOfFive_Test)
         {
             Convict c1("Волков", "Д.", "С.", "CNV-2", "01.01.1990", "1111 222222", "2 года");
@@ -192,8 +237,12 @@ namespace Tests
     TEST_CLASS(CriminalCaseTests)
     {
     public:
+        /**
+         * @brief Проверка создания дела, геттеров и строкового представления
+         */
         TEST_METHOD(CaseCreation_Test)
         {
+            CriminalCase::ResetRegistry();
             Investigator inv("Соколов", "Алексей", "Петрович", "INV-1", "Майор", "УГРО", 10);
             Convict conv("Волков", "Дмитрий", "Сергеевич", "CNV-1", "14.03.1988", "4510 123456", "3 года");
             CrimeArticle art("ст. 158 УК РФ", "Кража", "Имущественное");
@@ -209,8 +258,12 @@ namespace Tests
             Assert::AreNotEqual(std::string::npos, c.GetSummary().find("ст. 158 УК РФ"));
         }
 
+        /**
+         * @brief Проверка валидации номера дела и отсутствия дубликатов
+         */
         TEST_METHOD(IdValidationAndUniqueness_Test)
         {
+            CriminalCase::ResetRegistry();
             Investigator inv("Соколов", "А.", "П.", "INV-1", "Майор", "УГРО", 10);
             Convict conv("Волков", "Д.", "С.", "CNV-1", "14.03.1988", "123", "3 года");
             CrimeArticle art("ст. 158 УК РФ", "Кража", "Имущественное");
@@ -229,8 +282,12 @@ namespace Tests
                 });
         }
 
+        /**
+         * @brief Проверка правила пяти для CriminalCase
+         */
         TEST_METHOD(RuleOfFive_Test)
         {
+            CriminalCase::ResetRegistry();
             Investigator inv("Соколов", "А.", "П.", "INV-1", "Майор", "УГРО", 10);
             Convict conv("Волков", "Д.", "С.", "CNV-1", "14.03.1988", "123", "3 года");
             CrimeArticle art("ст. 158 УК РФ", "Кража", "Имущественное");
@@ -256,8 +313,43 @@ namespace Tests
     TEST_CLASS(CriminalArchiveTests)
     {
     public:
+        /**
+         * @brief Проверка добавления и поиска сущностей в архиве
+         */
+        TEST_METHOD(AddAndFind_Test)
+        {
+            CriminalCase::ResetRegistry();
+            CriminalArchive archive("Архив УГРО № 1", "ул. Петровка, 38");
+            Assert::AreEqual(0, archive.GetName().compare("Архив УГРО № 1"));
+
+            Investigator inv("Соколов", "Алексей", "Петрович", "I1", "Майор", "УГРО", 10);
+            Convict conv("Волков", "Дмитрий", "Сергеевич", "C1", "14.03.1988", "4510 123456", "3 года");
+            CrimeArticle art("ст. 158 УК РФ", "Кража", "Имущественное");
+
+            archive.AddInvestigator(inv);
+            archive.AddConvict(conv);
+            const CriminalCase& created = archive.RegisterCase(2023, inv, conv, art, "Кража со склада");
+
+            Assert::AreEqual(static_cast<size_t>(1), archive.GetInvestigatorCount());
+            Assert::AreEqual(static_cast<size_t>(1), archive.GetConvictCount());
+            Assert::AreEqual(static_cast<size_t>(1), archive.GetCaseCount());
+
+            AssertInvestigatorsEqual(inv, archive.FindInvestigatorById("I1"));
+            AssertInvestigatorsEqual(inv, archive.FindInvestigatorBySurname("Соколов"));
+            AssertConvictsEqual(conv, archive.FindConvictByPassport("4510 123456"));
+            AssertCasesEqual(created, archive.FindCaseById(created.GetId()));
+
+            Assert::ExpectException<std::out_of_range>([&]() {
+                (void)archive.FindCaseById(9999);
+                });
+        }
+
+        /**
+         * @brief Проверка Задания 1: список дел по ФИО осужденного
+         */
         TEST_METHOD(Task1_CasesByConvict_Test)
         {
+            CriminalCase::ResetRegistry();
             CriminalArchive archive("Архив УГРО", "Петровка, 38");
             Investigator inv("Соколов", "Алексей", "Петрович", "I1", "Майор", "УГРО", 10);
             Convict conv("Волков", "Дмитрий", "Сергеевич", "C1", "14.03.1988", "4510 123456", "3 года");
@@ -273,8 +365,12 @@ namespace Tests
             Assert::AreNotEqual(std::string::npos, archive.GetCasesByConvictInfo("Несуществующий").find("не найдены"));
         }
 
+        /**
+         * @brief Проверка Задания 2: список дел, которые вел данный следователь
+         */
         TEST_METHOD(Task2_CasesByInvestigator_Test)
         {
+            CriminalCase::ResetRegistry();
             CriminalArchive archive;
             Investigator inv("Морозова", "Елена", "Викторовна", "I2", "Подполковник", "Отдел 2", 15);
             Convict conv("Кузнецов", "Игорь", "Олегович", "C2", "22.11.1992", "4512 654321", "5 лет");
@@ -289,8 +385,12 @@ namespace Tests
             Assert::AreNotEqual(std::string::npos, info.find("Морозова Елена Викторовна"));
         }
 
+        /**
+         * @brief Проверка Задания 3: поиск дел по содержанию
+         */
         TEST_METHOD(Task3_CasesByContent_Test)
         {
+            CriminalCase::ResetRegistry();
             CriminalArchive archive;
             Investigator inv("Соколов", "Алексей", "Петрович", "I3", "Майор", "УГРО", 10);
             Convict conv("Волков", "Дмитрий", "Сергеевич", "C3", "14.03.1988", "111", "3 года");
@@ -304,8 +404,12 @@ namespace Tests
             Assert::AreNotEqual(std::string::npos, archive.GetCasesByContentInfo("автомобиль").find("не найдены"));
         }
 
+        /**
+         * @brief Проверка Задания 4: список дел по статье и характеру преступления
+         */
         TEST_METHOD(Task4_CasesByArticle_Test)
         {
+            CriminalCase::ResetRegistry();
             CriminalArchive archive;
             Investigator inv("Соколов", "Алексей", "Петрович", "I4", "Майор", "УГРО", 10);
             Convict conv("Волков", "Дмитрий", "Сергеевич", "C4", "14.03.1988", "222", "4 года");
@@ -318,8 +422,12 @@ namespace Tests
             Assert::AreNotEqual(std::string::npos, archive.GetCasesByArticleInfo("ст. 105 УК РФ").find("не найдены"));
         }
 
+        /**
+         * @brief Проверка правила пяти для CriminalArchive
+         */
         TEST_METHOD(RuleOfFive_Test)
         {
+            CriminalCase::ResetRegistry();
             CriminalArchive archive1("Исходный", "Адрес 1");
             Investigator inv("Соколов", "А.", "П.", "I5", "Майор", "УГРО", 10);
             Convict conv("Волков", "Д.", "С.", "C5", "01.01.1990", "333", "2 года");
