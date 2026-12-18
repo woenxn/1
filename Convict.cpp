@@ -7,41 +7,29 @@ Convict::Convict()
 }
 
 Convict::Convict(const std::string& surname, const std::string& name,
-                 const std::string& patronymic, const std::string& id,
-                 const std::string& birthDate, const std::string& passportNumber,
-                 const std::string& sentence)
+    const std::string& patronymic, const std::string& id,
+    const std::string& birthDate, const std::string& passportNumber,
+    const std::string& sentence)
     : Person(surname, name, patronymic, id),
-      birthDate(birthDate),
-      passportNumber(passportNumber),
-      sentence(sentence)
+    birthDate(birthDate),
+    passportNumber(passportNumber),
+    sentence(sentence)
 {
 }
 
 Convict::Convict(const Convict& other)
     : Person(other),
-      birthDate(other.birthDate),
-      passportNumber(other.passportNumber),
-      sentence(other.sentence)
+    birthDate(other.birthDate),
+    passportNumber(other.passportNumber),
+    sentence(other.sentence)
 {
-}
-
-Convict& Convict::operator=(const Convict& other)
-{
-    if (this != &other)
-    {
-        Person::operator=(other);
-        birthDate = other.birthDate;
-        passportNumber = other.passportNumber;
-        sentence = other.sentence;
-    }
-    return *this;
 }
 
 Convict::Convict(Convict&& other) noexcept
     : Person(std::move(other)),
-      birthDate(std::move(other.birthDate)),
-      passportNumber(std::move(other.passportNumber)),
-      sentence(std::move(other.sentence))
+    birthDate(std::move(other.birthDate)),
+    passportNumber(std::move(other.passportNumber)),
+    sentence(std::move(other.sentence))
 {
 }
 
@@ -111,9 +99,9 @@ std::string Convict::GetSummary() const
 bool Convict::operator==(const Convict& other) const
 {
     return Person::operator==(other) &&
-           birthDate == other.birthDate &&
-           passportNumber == other.passportNumber &&
-           sentence == other.sentence;
+        birthDate == other.birthDate &&
+        passportNumber == other.passportNumber &&
+        sentence == other.sentence;
 }
 
 bool Convict::operator!=(const Convict& other) const
