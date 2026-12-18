@@ -40,9 +40,9 @@ public:
      * @param serviceYears Выслуга лет
      */
     Investigator(const std::string& surname, const std::string& name,
-                 const std::string& patronymic, const std::string& id,
-                 const std::string& rank, const std::string& department,
-                 const int serviceYears);
+        const std::string& patronymic, const std::string& id,
+        const std::string& rank, const std::string& department,
+        const int serviceYears);
 
     /**
      * @brief Виртуальный деструктор по умолчанию
@@ -56,11 +56,9 @@ public:
     Investigator(const Investigator& other);
 
     /**
-     * @brief Оператор присваивания копированием
-     * @param other Присваиваемый объект
-     * @return Ссылка на текущий объект
+     * @brief Оператор присваивания копированием (запрещен, т.к. ID должен быть уникальным)
      */
-    Investigator& operator=(const Investigator& other);
+    Investigator& operator=(const Investigator& other) = delete;
 
     /**
      * @brief Конструктор перемещения
