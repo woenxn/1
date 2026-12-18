@@ -26,12 +26,8 @@ CriminalArchive& CriminalArchive::operator=(const CriminalArchive& other)
 {
     if (this != &other)
     {
-        name = other.name;
-        address = other.address;
-        investigators = other.investigators;
-        convicts = other.convicts;
-        cases = other.cases;
-        nextCaseId = other.nextCaseId;
+        CriminalArchive temp(other);
+        *this = std::move(temp);
     }
     return *this;
 }
