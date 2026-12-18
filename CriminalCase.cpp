@@ -65,35 +65,6 @@ CriminalCase::CriminalCase(const CriminalCase& other)
     }
 }
 
-CriminalCase& CriminalCase::operator=(const CriminalCase& other)
-{
-    if (this != &other)
-    {
-        if (id > 0)
-        {
-            auto it = idRefCount.find(id);
-            if (it != idRefCount.end() && --it->second <= 0)
-            {
-                idRefCount.erase(it);
-                existingIds.erase(id);
-            }
-        }
-
-        id = other.id;
-        year = other.year;
-        investigator = other.investigator;
-        convict = other.convict;
-        article = other.article;
-        description = other.description;
-
-        if (id > 0)
-        {
-            idRefCount[id]++;
-        }
-    }
-    return *this;
-}
-
 CriminalCase::CriminalCase(CriminalCase&& other) noexcept
     : id(other.id),
     year(other.year),
@@ -179,7 +150,7 @@ const Investigator& CriminalCase::GetInvestigator() const
 
 void CriminalCase::SetInvestigator(const Investigator& inv)
 {
-    investigator = inv;
+    investigator = Investigator(inv);
 }
 
 const Convict& CriminalCase::GetConvict() const
@@ -189,7 +160,7 @@ const Convict& CriminalCase::GetConvict() const
 
 void CriminalCase::SetConvict(const Convict& conv)
 {
-    convict = conv;
+    convict = Convict(conv);
 }
 
 const CrimeArticle& CriminalCase::GetArticle() const
