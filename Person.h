@@ -55,11 +55,9 @@ protected:
     Person(const Person& other);
 
     /**
-     * @brief Оператор присваивания копированием
-     * @param other Присваиваемый объект
-     * @return Ссылка на текущий объект
+     * @brief Оператор присваивания копированием (запрещен, т.к. ID должен быть уникальным)
      */
-    Person& operator=(const Person& other);
+    Person& operator=(const Person& other) = delete;
 
     /**
      * @brief Конструктор перемещения
