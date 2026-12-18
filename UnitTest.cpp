@@ -63,11 +63,12 @@ namespace Tests
     {
     public:
         /**
-         * @brief Проверка, что Person является абстрактным классом, а базовые методы работают через наследников
+         * @brief Проверка, что Person является абстрактным классом, оператор копирования запрещен, а базовые методы работают через наследников
          */
         TEST_METHOD(AbstractBaseAndGetters_Test)
         {
             Assert::IsTrue(std::is_abstract<Person>::value);
+            Assert::IsFalse(std::is_copy_assignable<Person>::value);
 
             Convict c1;
             Assert::IsTrue(c1.GetSurname().empty());
@@ -171,7 +172,7 @@ namespace Tests
         }
 
         /**
-         * @brief Проверка правила пяти для Investigator
+         * @brief Проверка копирования, перемещения и запрета оператора копирования для Investigator
          */
         TEST_METHOD(RuleOfFive_Test)
         {
@@ -180,15 +181,13 @@ namespace Tests
             Investigator copy(i1);
             AssertInvestigatorsEqual(i1, copy);
 
-            Investigator assigned;
-            assigned = i1;
-            AssertInvestigatorsEqual(i1, assigned);
+            Assert::IsFalse(std::is_copy_assignable<Investigator>::value);
 
             Investigator moved(std::move(copy));
             AssertInvestigatorsEqual(i1, moved);
 
             Investigator moveAssigned;
-            moveAssigned = std::move(assigned);
+            moveAssigned = std::move(moved);
             AssertInvestigatorsEqual(i1, moveAssigned);
         }
     };
@@ -212,7 +211,7 @@ namespace Tests
         }
 
         /**
-         * @brief Проверка правила пяти для Convict
+         * @brief Проверка копирования, перемещения и запрета оператора копирования для Convict
          */
         TEST_METHOD(RuleOfFive_Test)
         {
@@ -221,15 +220,13 @@ namespace Tests
             Convict copy(c1);
             AssertConvictsEqual(c1, copy);
 
-            Convict assigned;
-            assigned = c1;
-            AssertConvictsEqual(c1, assigned);
+            Assert::IsFalse(std::is_copy_assignable<Convict>::value);
 
             Convict moved(std::move(copy));
             AssertConvictsEqual(c1, moved);
 
             Convict moveAssigned;
-            moveAssigned = std::move(assigned);
+            moveAssigned = std::move(moved);
             AssertConvictsEqual(c1, moveAssigned);
         }
     };
@@ -283,7 +280,7 @@ namespace Tests
         }
 
         /**
-         * @brief Проверка правила пяти для CriminalCase
+         * @brief Проверка копирования, перемещения и запрета оператора копирования для CriminalCase
          */
         TEST_METHOD(RuleOfFive_Test)
         {
@@ -297,15 +294,13 @@ namespace Tests
             CriminalCase copy(c1);
             AssertCasesEqual(c1, copy);
 
-            CriminalCase assigned;
-            assigned = c1;
-            AssertCasesEqual(c1, assigned);
+            Assert::IsFalse(std::is_copy_assignable<CriminalCase>::value);
 
             CriminalCase moved(std::move(copy));
             AssertCasesEqual(c1, moved);
 
             CriminalCase moveAssigned;
-            moveAssigned = std::move(assigned);
+            moveAssigned = std::move(moved);
             AssertCasesEqual(c1, moveAssigned);
         }
     };
