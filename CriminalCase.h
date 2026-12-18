@@ -87,11 +87,9 @@ public:
     CriminalCase(const CriminalCase& other);
 
     /**
-     * @brief Оператор присваивания копированием
-     * @param other Присваиваемый объект
-     * @return Ссылка на текущий объект
+     * @brief Оператор присваивания копированием (запрещен, т.к. номер дела должен быть уникальным)
      */
-    CriminalCase& operator=(const CriminalCase& other);
+    CriminalCase& operator=(const CriminalCase& other) = delete;
 
     /**
      * @brief Конструктор перемещения
