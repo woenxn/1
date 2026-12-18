@@ -40,9 +40,9 @@ public:
      * @param sentence Назначенное наказание
      */
     Convict(const std::string& surname, const std::string& name,
-            const std::string& patronymic, const std::string& id,
-            const std::string& birthDate, const std::string& passportNumber,
-            const std::string& sentence);
+        const std::string& patronymic, const std::string& id,
+        const std::string& birthDate, const std::string& passportNumber,
+        const std::string& sentence);
 
     /**
      * @brief Виртуальный деструктор по умолчанию
@@ -56,11 +56,9 @@ public:
     Convict(const Convict& other);
 
     /**
-     * @brief Оператор присваивания копированием
-     * @param other Присваиваемый объект
-     * @return Ссылка на текущий объект
+     * @brief Оператор присваивания копированием (запрещен, т.к. ID должен быть уникальным)
      */
-    Convict& operator=(const Convict& other);
+    Convict& operator=(const Convict& other) = delete;
 
     /**
      * @brief Конструктор перемещения
