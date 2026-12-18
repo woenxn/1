@@ -27,18 +27,6 @@ Person::Person(const Person& other)
 {
 }
 
-Person& Person::operator=(const Person& other)
-{
-    if (this != &other)
-    {
-        surname = other.surname;
-        name = other.name;
-        patronymic = other.patronymic;
-        id = other.id;
-    }
-    return *this;
-}
-
 Person::Person(Person&& other) noexcept
     : surname(std::move(other.surname)),
     name(std::move(other.name)),
