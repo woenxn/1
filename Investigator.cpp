@@ -7,41 +7,29 @@ Investigator::Investigator()
 }
 
 Investigator::Investigator(const std::string& surname, const std::string& name,
-                           const std::string& patronymic, const std::string& id,
-                           const std::string& rank, const std::string& department,
-                           const int serviceYears)
+    const std::string& patronymic, const std::string& id,
+    const std::string& rank, const std::string& department,
+    const int serviceYears)
     : Person(surname, name, patronymic, id),
-      rank(rank),
-      department(department),
-      serviceYears(serviceYears)
+    rank(rank),
+    department(department),
+    serviceYears(serviceYears)
 {
 }
 
 Investigator::Investigator(const Investigator& other)
     : Person(other),
-      rank(other.rank),
-      department(other.department),
-      serviceYears(other.serviceYears)
+    rank(other.rank),
+    department(other.department),
+    serviceYears(other.serviceYears)
 {
-}
-
-Investigator& Investigator::operator=(const Investigator& other)
-{
-    if (this != &other)
-    {
-        Person::operator=(other);
-        rank = other.rank;
-        department = other.department;
-        serviceYears = other.serviceYears;
-    }
-    return *this;
 }
 
 Investigator::Investigator(Investigator&& other) noexcept
     : Person(std::move(other)),
-      rank(std::move(other.rank)),
-      department(std::move(other.department)),
-      serviceYears(other.serviceYears)
+    rank(std::move(other.rank)),
+    department(std::move(other.department)),
+    serviceYears(other.serviceYears)
 {
     other.serviceYears = 0;
 }
@@ -113,9 +101,9 @@ std::string Investigator::GetSummary() const
 bool Investigator::operator==(const Investigator& other) const
 {
     return Person::operator==(other) &&
-           rank == other.rank &&
-           department == other.department &&
-           serviceYears == other.serviceYears;
+        rank == other.rank &&
+        department == other.department &&
+        serviceYears == other.serviceYears;
 }
 
 bool Investigator::operator!=(const Investigator& other) const
