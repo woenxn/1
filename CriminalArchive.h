@@ -40,7 +40,7 @@ private:
     /**
      * @brief Счетчик для автоматического присвоения номера нового дела
      */
-    int nextCaseId;
+    static int nextCaseId;
 
 public:
     /**
