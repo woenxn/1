@@ -52,7 +52,7 @@ protected:
      * @brief Конструктор копирования
      * @param other Копируемый объект
      */
-    Person(const Person& other);
+    Person(const Person& other) = delete;
 
     /**
      * @brief Оператор присваивания копированием (запрещен, т.к. ID должен быть уникальным)
