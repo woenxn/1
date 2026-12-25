@@ -18,7 +18,7 @@ Convict::Convict(const std::string& surname, const std::string& name,
 }
 
 Convict::Convict(const Convict& other)
-    : Person(other),
+    : Person(other.surname, other.name, other.patronymic, other.id),
     birthDate(other.birthDate),
     passportNumber(other.passportNumber),
     sentence(other.sentence)
