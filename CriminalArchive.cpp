@@ -2,14 +2,18 @@
 #include <utility>
 #include <stdexcept>
 
+int CriminalArchive::nextCaseId = 0;
+
 CriminalArchive::CriminalArchive()
-    : name(""), address(""), nextCaseId(1)
+    : name(""), address("")
 {
+    ++nextCaseId;
 }
 
 CriminalArchive::CriminalArchive(const std::string& name, const std::string& address)
-    : name(name), address(address), nextCaseId(1)
+    : name(name), address(address)
 {
+    ++nextCaseId;
 }
 
 CriminalArchive::CriminalArchive(const CriminalArchive& other)
@@ -17,9 +21,9 @@ CriminalArchive::CriminalArchive(const CriminalArchive& other)
     address(other.address),
     investigators(other.investigators),
     convicts(other.convicts),
-    cases(other.cases),
-    nextCaseId(other.nextCaseId)
+    cases(other.cases)
 {
+    ++nextCaseId;
 }
 
 CriminalArchive& CriminalArchive::operator=(const CriminalArchive& other)
@@ -37,10 +41,8 @@ CriminalArchive::CriminalArchive(CriminalArchive&& other) noexcept
     address(std::move(other.address)),
     investigators(std::move(other.investigators)),
     convicts(std::move(other.convicts)),
-    cases(std::move(other.cases)),
-    nextCaseId(other.nextCaseId)
+    cases(std::move(other.cases))
 {
-    other.nextCaseId = 1;
 }
 
 CriminalArchive& CriminalArchive::operator=(CriminalArchive&& other) noexcept
@@ -52,8 +54,6 @@ CriminalArchive& CriminalArchive::operator=(CriminalArchive&& other) noexcept
         investigators = std::move(other.investigators);
         convicts = std::move(other.convicts);
         cases = std::move(other.cases);
-        nextCaseId = other.nextCaseId;
-        other.nextCaseId = 1;
     }
     return *this;
 }
