@@ -19,14 +19,6 @@ Person::Person(const std::string& surname, const std::string& name,
     }
 }
 
-Person::Person(const Person& other)
-    : surname(other.surname),
-    name(other.name),
-    patronymic(other.patronymic),
-    id(other.id)
-{
-}
-
 Person::Person(Person&& other) noexcept
     : surname(std::move(other.surname)),
     name(std::move(other.name)),
