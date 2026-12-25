@@ -18,7 +18,7 @@ Investigator::Investigator(const std::string& surname, const std::string& name,
 }
 
 Investigator::Investigator(const Investigator& other)
-    : Person(other),
+    : Person(other.surname, other.name, other.patronymic, other.id),
     rank(other.rank),
     department(other.department),
     serviceYears(other.serviceYears)
